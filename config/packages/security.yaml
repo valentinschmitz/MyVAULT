@@ -1,0 +1,29 @@
+security:
+    password_hashers:
+        App\Security\User:
+            algorithm: argon2id
+    providers:
+        app_user_provider:
+            id: App\Security\UserProvider
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|assets|build)/
+            security: false
+        main:
+            lazy: true
+            provider: app_user_provider
+            user_checker: App\Security\UserChecker
+            custom_authenticators:
+                - App\Security\LoginAuthenticator
+            logout:
+                path: app_logout
+                target: app_login
+                enable_csrf: true
+                csrf_token_id: logout
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
+    access_control:
+        - { path: ^/setup, roles: PUBLIC_ACCESS }
+        - { path: ^/login, roles: PUBLIC_ACCESS }
+        - { path: ^/, roles: ROLE_USER }

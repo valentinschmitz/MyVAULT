@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+{% block title %}Droits · {{ category.name }}{% endblock %}
+{% block breadcrumb %}Administration / {{ category.name }} / Droits{% endblock %}
+{% block body %}
+<div class="page-heading"><div><span class="eyebrow">AUTORISATIONS PAR CATÉGORIE</span><h1>{{ category.name }}</h1><p class="muted">Les droits prennent effet immédiatement et sont contrôlés par le serveur.</p></div><a class="button secondary" href="{{ path('admin_users') }}">Utilisateurs</a></div>
+{% if not isAdmin %}<section class="panel"><p class="muted">Votre droit de gestion permet de modifier les accès des autres comptes secondaires. Vous ne pouvez pas modifier vos propres droits ni transmettre la gestion.</p></section>{% endif %}
+<section class="user-list">
+{% for user in users %}
+<article class="panel user-card"><div class="user-card-head"><div><span class="avatar">{{ user.display_name|slice(0,1)|upper }}</span><span><b>{{ user.display_name }}</b><small>{{ user.email }} · {{ user.active?'Actif':'Désactivé' }}</small></span></div></div>
+<form method="post" class="grant-edit"><input type="hidden" name="_token" value="{{ csrf_token('manage-category-'~category.id~'-'~user.id) }}"><input type="hidden" name="user_id" value="{{ user.id }}"><div class="grant-grid"><fieldset><legend>{{ category.name }}</legend>{% for key,label in {'read':'Lire','create':'Créer','edit':'Modifier','delete':'Supprimer','download':'Télécharger'} %}<label class="check-label"><input type="checkbox" name="permissions[]" value="{{ key }}" {{ key in user.permissions?'checked':'' }}>{{ label }}</label>{% endfor %}{% if isAdmin %}<label class="check-label"><input type="checkbox" name="permissions[]" value="manage" {{ 'manage' in user.permissions?'checked':'' }}>Gérer les droits</label>{% endif %}</fieldset></div><button class="button secondary">Enregistrer</button></form></article>
+{% else %}<section class="panel empty-state"><b>Aucun compte secondaire</b><p>Créez un utilisateur avant d’attribuer des droits.</p></section>{% endfor %}
+</section>
+{% endblock %}

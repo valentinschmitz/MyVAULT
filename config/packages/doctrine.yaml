@@ -1,0 +1,4 @@
+doctrine:
+    dbal:
+        url: '%env(resolve:DATABASE_URL)%'
+        server_version: 'mariadb-11.4.5'
